@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>당 스캐너 & 저당 큐레이션 :: 안먹었당</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- 모바일 디바이스 프레임 -->
+    <div class="phone-frame">
+      <!-- 폰 상태 표시줄 -->
+      <div class="status-bar">
+        <span class="status-time" id="status-time">20:40</span>
+        <div class="status-icons">
+          <!-- Signal Icon -->
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M2 22h20V2z" fill="currentColor"/></svg>
+          <!-- Wifi Icon -->
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 21a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm0-18c-4.42 0-8 3.58-8 8 0 2.2.89 4.2 2.34 5.66L7.76 18c-1.7-1.7-2.76-4.02-2.76-6.6 0-5.2 4.2-9.4 9.4-9.4S23.8 6.2 23.8 11.4c0 2.58-1.06 4.9-2.76 6.6l-1.42-1.42A7.95 7.95 0 0 0 20 11.4c0-4.42-3.58-8-8-8z" fill="currentColor"/></svg>
+          <!-- Battery Icon -->
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 5H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm-1 16H8V9h8v12z" fill="currentColor"/></svg>
+        </div>
+      </div>
+
+      <!-- 토스트 알림 컨테이너 -->
+      <div id="toast-container" class="toast-container"></div>
+
+      <!-- 메인 앱 헤더 -->
+      <header class="app-header">
+        <div class="header-logo">
+          <span class="logo-emoji">🍬</span>
+          <span class="logo-text">안먹었당</span>
+        </div>
+        <div class="header-user-status">
+          <div class="sugar-badge" id="header-sugar-badge">
+            <span class="dot green"></span>
+            <span class="label">안전</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- 앱 콘텐츠 영역 -->
+      <main class="app-content" id="app-content">
+
+        <!-- 1. 대시보드 탭 (Home) -->
+        <section id="tab-home" class="tab-view active">
+          <!-- 당량 대시보드 카드 -->
+          <div class="glass-card sugar-dash-card">
+            <div class="card-header">
+              <span class="card-title">오늘의 당 소비량</span>
+              <span class="card-subtitle">권장량 50g (WHO)</span>
+            </div>
+            <div class="sugar-progress-container">
+              <div class="circular-progress-wrap">
+                <svg class="progress-ring" width="120" height="120">
+                  <circle class="progress-ring-bg" stroke="rgba(255,255,255,0.06)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                  <circle class="progress-ring-bar" id="sugar-progress-ring" stroke="var(--neon-green)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                </svg>
+                <div class="progress-value">
+                  <span class="value-num" id="sugar-current-text">0</span>
+                  <span class="value-unit">/ 50g</span>
+                </div>
+              </div>
+              <div class="sugar-stats">
+                <div class="stat-item">
+                  <span class="stat-label">섭취율</span>
+                  <span class="stat-value text-green" id="sugar-percentage">0%</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">각설탕 환산</span>
+                  <span class="stat-value" id="sugar-cubes-text">0개</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 아바타 및 게이미피케이션 영역 -->
+          <div class="character-section">
+            <div class="character-aura" id="character-aura"></div>
+            <!-- 두두 캐릭터 이미지 구조 (JS에서 동적으로 이미지 src 변경) -->
+            <div class="character-container" id="character-container">
+              <img id="character-img" src="dodu_png/3.png" alt="두두" class="character-image">
+              <div class="character-shadow"></div>
+            </div>
+            <!-- 캐릭터 상태 텍스트 -->
+            <div class="character-status-box">
+              <h3 class="char-name" id="char-name">두두</h3>
+              <p class="char-state-desc" id="char-state-desc">단게 생각나는 상쾌한 하루예요! 🌱</p>
+            </div>
+          </div>
+
+          <!-- 디톡스 미션 리스트 -->
+          <div class="glass-card detox-missions-card">
+            <div class="card-header">
+              <span class="card-title">💊 실시간 디톡스 미션</span>
+              <span class="badge" id="detox-reduction-badge">수행 시 당 감소!</span>
+            </div>
+            <div class="mission-list">
+              <div class="mission-item" onclick="app.completeMission('water', 10, this)">
+                <div class="mission-info">
+                  <span class="mission-icon">💧</span>
+                  <div class="mission-texts">
+                    <span class="mission-title">시원한 물 500ml 원샷</span>
+                    <span class="mission-reward">당 섭취 10g 디톡스 효과</span>
+                  </div>
+                </div>
+                <button class="mission-btn" id="btn-mission-water">수행</button>
+              </div>
+
+              <div class="mission-item" onclick="app.completeMission('walk', 15, this)">
+                <div class="mission-info">
+                  <span class="mission-icon">👟</span>
+                  <div class="mission-texts">
+                    <span class="mission-title">식후 10분 가벼운 산책</span>
+                    <span class="mission-reward">당 섭취 15g 디톡스 효과</span>
+                  </div>
+                </div>
+                <button class="mission-btn" id="btn-mission-walk">수행</button>
+              </div>
+
+              <div class="mission-item" onclick="app.completeMission('squat', 20, this)">
+                <div class="mission-info">
+                  <span class="mission-icon">🏋️</span>
+                  <div class="mission-texts">
+                    <span class="mission-title">스쿼트 20회 수행</span>
+                    <span class="mission-reward">당 섭취 20g 디톡스 효과</span>
+                  </div>
+                </div>
+                <button class="mission-btn" id="btn-mission-squat">수행</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 실시간 팁 -->
+          <div class="glass-card tips-card">
+            <div class="tips-icon">💡</div>
+            <div class="tips-content">
+              <p class="tips-title">혈당 스파이크 방지 꿀팁</p>
+              <p class="tips-body" id="daily-tip">음식을 먹을 때 야채 -> 단백질 -> 탄수화물/당 순서로 먹으면 혈당의 급격한 상승을 크게 줄일 수 있습니다.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. 스캔 탭 (Scan) -->
+        <section id="tab-scan" class="tab-view">
+          <div class="scanner-wrapper">
+            <!-- 시뮬레이션 카메라 뷰포트 -->
+            <div class="camera-viewport">
+              <div class="scanner-aim">
+                <div class="aim-corners"></div>
+                <div class="laser-line"></div>
+              </div>
+              <div class="scan-overlay-text">
+                <p>편의점 음료 바코드나 카페 메뉴판을 인식하세요</p>
+              </div>
+
+              <!-- 물리 캔버스 (각설탕 폭탄이 쏟아지는 WebAR 2D 캔버스) -->
+              <canvas id="sugar-physics-canvas" class="physics-canvas"></canvas>
+
+              <!-- 카메라 셔터 & 시뮬레이션 버튼 컨트롤 -->
+              <div class="scanner-mock-controls">
+                <p class="control-label">스캔할 식품 선택하기 (모의 스캔)</p>
+                <div class="scan-preset-grid">
+                  <button class="preset-btn" onclick="app.triggerScan('cola')">
+                    <span class="icon">🥤</span>
+                    <span class="name">콜라 350ml</span>
+                  </button>
+                  <button class="preset-btn" onclick="app.triggerScan('latte')">
+                    <span class="icon">☕</span>
+                    <span class="name">바닐라라떼</span>
+                  </button>
+                  <button class="preset-btn" onclick="app.triggerScan('tanghulu')">
+                    <span class="icon">🍓</span>
+                    <span class="name">딸기탕후루</span>
+                  </button>
+                  <button class="preset-btn" onclick="app.triggerScan('cookie')">
+                    <span class="icon">🍪</span>
+                    <span class="name">초코쿠키</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 스캔 결과 및 큐레이션 통합 모달/카드 -->
+            <div id="scan-result-card" class="scan-result-card glass-modal hidden">
+              <div class="modal-indicator"></div>
+              <div class="scan-result-content">
+                <div class="result-product-info">
+                  <div class="prod-badge" id="res-badge">HIGH SUGAR</div>
+                  <h2 class="prod-name" id="res-name">코카콜라 (350ml)</h2>
+                  <div class="prod-sugar-info">
+                    <div class="sugar-amount">
+                      <span class="label">당류 함량</span>
+                      <span class="value" id="res-sugar-value">38g</span>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="cubes-count">
+                      <span class="label">각설탕 환산</span>
+                      <span class="value text-red" id="res-cubes-value">13개</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 설탕 폭격 피드백 메시지 -->
+                <div class="sugar-shock-msg">
+                  <p id="res-shock-text">⚠️ 섭취 시 1일 권장량의 76%를 한 번에 채우며 격렬한 혈당 스파이크를 유발합니다!</p>
+                </div>
+
+                <!-- 1:1 제로 큐레이션 매칭 -->
+                <div class="zero-curation-offer">
+                  <div class="offer-title">💡 안먹었당의 1:1 추천 대체 옵션</div>
+                  <div class="curation-swap-card">
+                    <div class="swap-item origin">
+                      <span class="emoji" id="res-origin-emoji">🥤</span>
+                      <span class="name" id="res-origin-name">일반 콜라</span>
+                      <span class="sugar">38g</span>
+                    </div>
+                    <div class="swap-arrow">
+                      <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                    <div class="swap-item alternative">
+                      <span class="emoji" id="res-alt-emoji">🥤</span>
+                      <span class="name" id="res-alt-name">제로 콜라</span>
+                      <span class="sugar text-green">0g</span>
+                    </div>
+                  </div>
+                  <!-- 트레이드인 이득 강조 -->
+                  <div class="tradein-benefit-banner">
+                    <span class="sparkle">✨</span>
+                    <span id="res-tradein-text">제로로 교체 시, 각설탕 13개를 덜 먹게 됩니다!</span>
+                  </div>
+                </div>
+
+                <!-- 행동 제안 버튼들 -->
+                <div class="action-btn-group">
+                  <button class="btn btn-secondary" onclick="app.eatSugarItem()">그냥 먹을래요 ☠️</button>
+                  <button class="btn btn-primary btn-glow" onclick="app.tradeInAlternative()">저당 대안으로 먹기 🎉</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. 대체 큐레이션 탭 (Curation) -->
+        <section id="tab-curation" class="tab-view">
+          <div class="curation-container">
+            <div class="section-title-area">
+              <h2 class="sec-title">대체 식품 큐레이션</h2>
+              <p class="sec-desc">스마트한 제로 전환으로 일일 당 섭취를 확 줄이세요!</p>
+            </div>
+
+            <!-- 실시간 베스트 이용자 랭킹 쇼케이스 -->
+            <div class="curation-section-title">🏆 실시간 베스트 저당 이용자 랭킹</div>
+            <div class="glass-card best-users-card">
+              <div class="leaderboard-header">
+                <span class="lbl-rank">순위</span>
+                <span class="lbl-user">이용자</span>
+                <span class="lbl-score">활동 점수</span>
+              </div>
+              <div class="best-users-list" id="best-users-list">
+                <!-- JS에서 실시간 정렬 및 렌더링 -->
+              </div>
+            </div>
+
+            <!-- 디테일 카페 커스텀 레시피 -->
+            <div class="curation-section-title">☕ 인싸들의 프랜차이즈 저당 커스텀 레시피</div>
+            <div class="recipe-grid">
+              <div class="glass-card recipe-card">
+                <div class="recipe-meta">
+                  <span class="brand starbucks">스타벅스</span>
+                  <span class="recipe-save">-35g Sugar</span>
+                </div>
+                <h3 class="recipe-name">바닐라 라떼 ➡️ 라이트 바닐라 라떼</h3>
+                <p class="recipe-desc">일반 바닐라 시럽 4펌프 대신 **라이트 바닐라 시럽 2펌프 + 에스프레소 샷 추가 + 두유 변경**</p>
+                <div class="recipe-footer">
+                  <span class="cube-saved">각설탕 11개 세이브!</span>
+                  <button class="recipe-use-btn" onclick="app.applyRecipe(12, '라이트 바닐라 라떼')">음용 기록</button>
+                </div>
+              </div>
+
+              <div class="glass-card recipe-card">
+                <div class="recipe-meta">
+                  <span class="brand mega">메가커피</span>
+                  <span class="recipe-save">-42g Sugar</span>
+                </div>
+                <h3 class="recipe-name">초코 프라페 ➡️ 라이트 대체 레시피</h3>
+                <p class="recipe-desc">메가커피 라이트 시럽 변경 옵션 필수 선택! **아몬드 밀크로 변경 + 스테비아 초코 소스 1/2로 조절**</p>
+                <div class="recipe-footer">
+                  <span class="cube-saved">각설탕 14개 세이브!</span>
+                  <button class="recipe-use-btn" onclick="app.applyRecipe(8, '메가 라이트 초코 프라페')">음용 기록</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. 저당 지도 탭 (Map) -->
+        <section id="tab-map" class="tab-view">
+          <div class="map-container">
+            <div class="section-title-area">
+              <h2 class="sec-title">내 주변 '저당 스팟'</h2>
+              <p class="sec-desc">현재 내 위치 주변의 저당 대체 옵션을 갖춘 핫스팟입니다.</p>
+            </div>
+
+            <!-- 인터랙티브 SVG 네온 지도 -->
+            <div class="glass-card interactive-map-card">
+              <div class="map-canvas-container">
+                <!-- SVG Vector Map -->
+                <svg id="neon-svg-map" viewBox="0 0 400 350" class="neon-map">
+                  <!-- 도로 그리드 디자인 -->
+                  <path d="M 0,100 L 400,100 M 0,220 L 400,220 M 120,0 L 120,350 M 280,0 L 280,350" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4" stroke-width="2"/>
+                  <path d="M 0,160 Q 200,160 400,190" stroke="rgba(0, 245, 160, 0.15)" stroke-width="6" fill="none"/>
+                  
+                  <!-- 유저 현위치 펄스 핀 -->
+                  <g transform="translate(200, 180)">
+                    <circle r="20" fill="rgba(0, 245, 160, 0.2)" class="pulse-ring"/>
+                    <circle r="8" fill="var(--neon-green)"/>
+                    <circle r="4" fill="#fff"/>
+                  </g>
+                  
+                  <!-- 저당 핀 스팟 1: 메가커피 -->
+                  <g class="map-pin-g" transform="translate(100, 80)" onclick="app.showSpotDetail('mega')">
+                    <circle r="12" fill="rgba(255, 230, 0, 0.2)"/>
+                    <circle r="6" fill="var(--neon-yellow)"/>
+                    <text y="-18" text-anchor="middle" class="pin-label">메가커피 (알룰로스)</text>
+                  </g>
+
+                  <!-- 저당 핀 스팟 2: GS25 -->
+                  <g class="map-pin-g" transform="translate(320, 120)" onclick="app.showSpotDetail('gs25')">
+                    <circle r="12" fill="rgba(0, 229, 255, 0.2)"/>
+                    <circle r="6" fill="#00e5ff"/>
+                    <text y="-18" text-anchor="middle" class="pin-label">GS25 편의점 (제로 재고)</text>
+                  </g>
+
+                  <!-- 저당 핀 스팟 3: CU -->
+                  <g class="map-pin-g" transform="translate(110, 280)" onclick="app.showSpotDetail('cu')">
+                    <circle r="12" fill="rgba(0, 229, 255, 0.2)"/>
+                    <circle r="6" fill="#00e5ff"/>
+                    <text y="-18" text-anchor="middle" class="pin-label">CU 편의점 (라라스윗)</text>
+                  </g>
+
+                  <!-- 저당 핀 스팟 4: 스타벅스 -->
+                  <g class="map-pin-g" transform="translate(290, 270)" onclick="app.showSpotDetail('starbucks')">
+                    <circle r="12" fill="rgba(0, 245, 160, 0.2)"/>
+                    <circle r="6" fill="var(--neon-green)"/>
+                    <text y="-18" text-anchor="middle" class="pin-label">스타벅스 (라이트시럽)</text>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- 지도 나침반/컨트롤 팁 -->
+              <div class="map-hint">📍 핀을 터치하면 저당 대체 상품 목록과 재고 상태를 봅니다.</div>
+            </div>
+
+            <!-- 스팟 세부 정보 모달/카드 -->
+            <div id="spot-detail-card" class="glass-card spot-detail-card hidden">
+              <button class="close-btn" onclick="app.hideSpotDetail()">×</button>
+              <div class="spot-info">
+                <span class="spot-category" id="spot-cat">CONVENIENCE</span>
+                <h3 class="spot-title" id="spot-name">GS25 역삼중앙점</h3>
+                <p class="spot-dist" id="spot-distance">내 위치에서 150m (도보 2분)</p>
+                <div class="spot-stock-title">🟢 실시간 저당 인기 재고</div>
+                <div class="spot-stock-list" id="spot-stocks">
+                  <!-- Stock item mockups -->
+                  <div class="stock-item">
+                    <span class="name">코카콜라 제로 500ml</span>
+                    <span class="stock text-green">재고 12개</span>
+                  </div>
+                  <div class="stock-item">
+                    <span class="name">라라스윗 초콜릿 초코바</span>
+                    <span class="stock text-orange">품절 임박 (2개)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. 마이페이지 탭 (Profile) -->
+        <section id="tab-profile" class="tab-view">
+          <div class="profile-container">
+            <div class="section-title-area">
+              <h2 class="sec-title">마이 페이지</h2>
+              <p class="sec-desc">내 혈당 기록과 통계를 한눈에 관리합니다.</p>
+            </div>
+
+            <!-- 유저 프로필 카드 -->
+            <div class="glass-card user-profile-card">
+              <div class="user-info-row">
+                <div class="user-avatar-placeholder">👤</div>
+                <div class="user-names">
+                  <h3 class="user-name">김두두 님</h3>
+                  <span class="user-email">dodu@daegu.ac.kr</span>
+                </div>
+              </div>
+              <div class="profile-stats-grid">
+                <div class="p-stat-box">
+                  <span class="p-lbl">일일 목표</span>
+                  <span class="p-val">50g</span>
+                </div>
+                <div class="p-stat-box">
+                  <span class="p-lbl">누적 절약 당</span>
+                  <span class="p-val" id="my-saved-sugar">0g</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 주간 통계 미니 차트 -->
+            <div class="glass-card weekly-chart-card">
+              <div class="card-header">
+                <span class="card-title">📊 주간 당 섭취 통계</span>
+                <span class="card-subtitle">최근 5일 기록</span>
+              </div>
+              <div class="bar-chart-wrap">
+                <div class="chart-bar-item">
+                  <div class="bar-fill-track">
+                    <div class="bar-fill" style="height: 40%; background: var(--neon-green);"></div>
+                  </div>
+                  <span class="bar-label">월</span>
+                </div>
+                <div class="chart-bar-item">
+                  <div class="bar-fill-track">
+                    <div class="bar-fill" style="height: 75%; background: var(--neon-yellow);"></div>
+                  </div>
+                  <span class="bar-label">화</span>
+                </div>
+                <div class="chart-bar-item">
+                  <div class="bar-fill-track">
+                    <div class="bar-fill" style="height: 100%; background: var(--neon-red);"></div>
+                  </div>
+                  <span class="bar-label">수</span>
+                </div>
+                <div class="chart-bar-item">
+                  <div class="bar-fill-track">
+                    <div class="bar-fill" style="height: 55%; background: var(--neon-green);"></div>
+                  </div>
+                  <span class="bar-label">목</span>
+                </div>
+                <div class="chart-bar-item">
+                  <div class="bar-fill-track">
+                    <div class="bar-fill" id="my-today-bar" style="height: 24%; background: var(--neon-green);"></div>
+                  </div>
+                  <span class="bar-label">오늘</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 앱 설정 리스트 -->
+            <div class="glass-card settings-card">
+              <div class="setting-item">
+                <span>🔔 식후 혈당 측정 푸시 알림</span>
+                <label class="switch">
+                  <input type="checkbox" checked>
+                  <span class="slider round"></span>
+                </label>
+              </div>
+              <div class="setting-item">
+                <span>🥤 편의점 바코드 실시간 동기화</span>
+                <label class="switch">
+                  <input type="checkbox" checked>
+                  <span class="slider round"></span>
+                </label>
+              </div>
+              <div class="setting-item" onclick="app.resetData()">
+                <span class="text-red">⚠️ 기록 초기화</span>
+                <span class="arrow">➡️</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- 앱 하단 내비게이션 바 -->
+      <nav class="nav-bar">
+        <button class="nav-item" onclick="app.switchTab('scan', this)">
+          <!-- Scan/Camera Icon -->
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="13" r="4" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+          <span class="nav-label">스캔</span>
+        </button>
+        <button class="nav-item" onclick="app.switchTab('curation', this)">
+          <!-- Alternate/Curation Icon -->
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="nav-label">큐레이션</span>
+        </button>
+        <button class="nav-item active" id="nav-home-btn" onclick="app.switchTab('home', this)">
+          <!-- Dashboard/Home Icon -->
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="nav-label">홈</span>
+        </button>
+        <button class="nav-item" onclick="app.switchTab('map', this)">
+          <!-- Map/Location Icon -->
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4zM8 2v16M16 6v16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="nav-label">저당 지도</span>
+        </button>
+        <button class="nav-item" onclick="app.switchTab('profile', this)">
+          <!-- Profile/User Icon -->
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="nav-label">마이</span>
+        </button>
+      </nav>
+
+    </div>
+  </div>
+
+  <!-- App Logic Script -->
+  <script src="app.js"></script>
+</body>
+</html>
